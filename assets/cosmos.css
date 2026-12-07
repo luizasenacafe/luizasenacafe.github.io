@@ -106,6 +106,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* página inicial: véu que escurece durante o salto para o portfólio */
 .veil { position: fixed; inset: 0; z-index: 95; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s .6s; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .arrival { position: fixed; inset: 0; z-index: 95; background: black; pointer-events: none; }
+  .js.ready .arrival { animation: arrive .55s ease-out forwards; }
+  @keyframes arrive { to { opacity: 0; visibility: hidden; } }
+}
 .leaving .veil { opacity: 1; }
 .leaving main, .leaving .top, .leaving .hud { opacity: 0; transition: opacity .35s; }
 
@@ -255,7 +260,7 @@ h3 { font: 600 clamp(22px, 2.2vw, 30px)/1.15 var(--display); color: var(--ink); 
 /* textura que desliza: dá a impressão de rotação */
 .ball::before { content: ''; position: absolute; inset: 0 -100% 0 0; background: var(--tex, none); background-size: 50% 100%; animation: planet-spin var(--rot, 26s) linear infinite; }
 /* luz de um lado, sombra do outro */
-.ball::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 26%, rgb(255 255 255 / .42), transparent 36%), radial-gradient(circle at 74% 76%, transparent 26%, rgb(0 0 0 / .86) 80%); }
+.ball::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 26%, rgb(255 255 255 / .42), transparent 36%), radial-gradient(circle at 26% 24%, transparent 23%, rgb(4 9 22 / .18) 49%, rgb(2 5 14 / .86) 82%, rgb(72 98 125 / .48) 100%); }
 @keyframes planet-spin { to { transform: translateX(-50%); } }
 .ring { position: absolute; left: 50%; top: 50%; width: 215%; height: 62%; translate: -50% -50%; rotate: -16deg; border-radius: 50%; border: calc(var(--d, 44px) * .11) solid rgb(236 214 164 / .8); box-shadow: 0 0 0 1px rgb(120 96 60 / .6), inset 0 0 0 1px rgb(120 96 60 / .6); }
 .ring.front { clip-path: inset(50% 0 0 0); }
@@ -266,7 +271,7 @@ h3 { font: 600 clamp(22px, 2.2vw, 30px)/1.15 var(--display); color: var(--ink); 
 [data-planet="mars"] { --surf: #c14e2c; --glow: #ff7048; --rot: 24s; --tex: radial-gradient(ellipse 30% 20% at 30% 56%, rgb(90 30 16 / .6) 0 96%, transparent), radial-gradient(ellipse 18% 26% at 72% 40%, rgb(96 34 18 / .5) 0 96%, transparent), radial-gradient(ellipse 22% 9% at 50% 6%, rgb(255 244 236 / .85) 0 96%, transparent); }
 [data-planet="jupiter"] { --surf: #caa37c; --glow: #ffaa6e; --rot: 14s; --tex: radial-gradient(ellipse 13% 9% at 64% 64%, #b4472a 0 96%, transparent), linear-gradient(#b08158 0 12%, #e8d3b0 12% 24%, #a9683f 24% 34%, #ecdcc0 34% 48%, #b7794a 48% 58%, #e2c79f 58% 72%, #9c6240 72% 82%, #d9bd96 82%); }
 [data-planet="saturn"] { --surf: #d9c18f; --glow: #f0d696; --rot: 16s; --tex: linear-gradient(#cdb07a 0 18%, #ecdcb2 18% 32%, #c9a56c 32% 44%, #e9d6a6 44% 60%, #c2a06a 60% 74%, #dcc594 74%); }
-[data-planet="uranus"] { --surf: #86dcdc; --glow: #78ebe1; --rot: 28s; --tex: linear-gradient(rgb(255 255 255 / .22) 0 20%, transparent 20% 46%, rgb(255 255 255 / .14) 46% 60%, transparent 60%); }
+[data-planet="uranus"] { --surf: #86dcdc; --glow: #78ebe1; --rot: 28s; --tex: linear-gradient(78deg, #c6efe999, transparent 28%, #3faab333 44%, #c6efe955 58%, transparent 75%, #c6efe999); }
 [data-planet="neptune"] { --surf: #3052d6; --glow: #6e82ff; --rot: 20s; --tex: radial-gradient(ellipse 16% 10% at 36% 44%, rgb(10 20 90 / .7) 0 96%, transparent), radial-gradient(ellipse 24% 4% at 62% 30%, rgb(255 255 255 / .6) 0 96%, transparent), radial-gradient(ellipse 18% 3% at 30% 72%, rgb(255 255 255 / .45) 0 96%, transparent); }
 [data-planet="pluto"] { --surf: #c9a48e; --glow: #ff54c4; --rot: 34s; --tex: radial-gradient(ellipse 28% 30% at 56% 62%, rgb(255 240 228 / .8) 0 96%, transparent), radial-gradient(ellipse 16% 12% at 22% 30%, rgb(90 50 40 / .6) 0 96%, transparent); }
 

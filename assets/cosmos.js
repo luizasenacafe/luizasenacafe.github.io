@@ -266,7 +266,7 @@
       float gasB = fbm(p * 1.9 - q * 1.3 + 7.);
       float d = vUv.y - (.25 + vUv.x * .55);                          // faixa diagonal da Via Láctea
       float band = exp(-d * d * 30.) * (.4 + .6 * fbm(p * 3. + 3.));
-      float dust = smoothstep(.45, .7, fbm(p * 4.6 + 11.));           // faixas escuras de poeira
+      float dust = smoothstep(.42, .68, fbm(p * 4.6 + q * 2. + 11.));           // faixas escuras de poeira
       gl_FragColor = vec4(gasA, gasB, band * (1. - dust * .8), 1.);
     }`;
   const NEBULA_SHOW = `
@@ -467,7 +467,7 @@
     vw = innerWidth; vh = innerHeight;
     if (!gl) return;
     // telas muito grandes não precisam do dobro de pixels: o céu é difuso
-    dpr = Math.min(devicePixelRatio || 1, vw > 1600 ? 1.5 : 2);
+    dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3200000 / Math.max(1, vw * vh)));
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);
     paintNebula();
@@ -1256,16 +1256,20 @@
     let cx = vw / 2, cy = vh / 2, rx = cx, ry = cy, gx = cx, gy = cy;
     addEventListener('pointermove', (e) => {
       cx = e.clientX; cy = e.clientY;
+      if (!following) { following = true; requestAnimationFrame(follow); }
       dot.style.transform = `translate3d(${cx}px,${cy}px,0)`;
       cursor.classList.toggle('on-link', !!e.target.closest('a, button'));
     }, { passive: true });
-    (function follow() {
+    let following = false;
+    function follow() {
       rx = lerp(rx, cx, 0.22); ry = lerp(ry, cy, 0.22);
       gx = lerp(gx, cx, 0.06); gy = lerp(gy, cy, 0.06);
       ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
       if (glow) glow.style.transform = `translate3d(${gx.toFixed(1)}px,${gy.toFixed(1)}px,0)`;
-      requestAnimationFrame(follow);
-    })();
+      following = Math.max(Math.abs(cx - rx), Math.abs(cy - ry), Math.abs(cx - gx), Math.abs(cy - gy)) > 0.1;
+      if (following) requestAnimationFrame(follow);
+    }
+    follow();
 
     // miniaturas que se inclinam na direção do cursor
     $$('.tilt').forEach((el) => {
