@@ -122,7 +122,7 @@
     const ctx = traco.getContext('2d');
     let gl = null;
     try { gl = tela.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch (e) { /* sem WebGL */ }
-    let W = 1, H = 1, dpr = 1, prog = null, pronto = 0;
+    let W = 1, H = 1, dpr = 1, prog = null, pronto = 0, teto = 2, lentos = 0;
 
     const dados = window.CEU_DADOS;
     const bruto = atob(dados.estrelas), N = bruto.length / 6;
@@ -179,7 +179,7 @@
     let sujo = true;
     function medir() {
       W = traco.clientWidth || innerWidth; H = traco.clientHeight || innerHeight;
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = Math.min(devicePixelRatio || 1, teto);
       for (const c of [tela, traco]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
       sujo = true;
     }
@@ -244,7 +244,10 @@
     let t0 = 0, ultimo = 0, chave = '';
     function desenhar(t) {
       requestAnimationFrame(desenhar);
-      const dt = Math.min(.05, (t - t0) / 1000 || .016); t0 = t;
+      const cru = t - t0, dt = Math.min(.4, cru / 1000 || .016); t0 = t;
+      // computador sofrendo (e não aba em segundo plano): desenha com menos pixels
+      if (cru > 34 && cru < 250) lentos++; else lentos = Math.max(0, lentos - 1);
+      if (lentos > 45 && dpr > .75) { teto = Math.max(.75, dpr * .7); lentos = 0; medir(); }
       const e = quadro(t / 1000, dt, { W, H });
       const f = e.f, r = V.unit(V.cross(f, e.u)), u = V.cross(r, f);
       const S = (H / 2) / Math.tan(e.fov * RAD / 4);
