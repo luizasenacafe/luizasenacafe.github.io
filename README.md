@@ -1,29 +1,49 @@
 # Portfólio de Luiza Sena
 
-Portfólio pessoal publicado em https://luizasenacafe.github.io/ pelo GitHub Pages, a partir da raiz da branch `main`.
+Publicado em https://luizasenacafe.github.io/ pelo GitHub Pages, a partir da raiz da branch `main`.
 
-## Como funciona
+## A ideia
 
-São duas páginas: `index.html` é a página inicial (um botão para entrar no portfólio e outro para baixar o currículo) e `portfolio.html` é o portfólio.
+O site é uma noite de observação em Viçosa, Minas Gerais.
 
-O portfólio tem cara de jogo. Ele abre numa seleção de fase em forma de sistema solar: cada planeta leva a uma seção (Sobre, Habilidades, Projetos, Experiência, Cursos, Certificados, YouTube e Contato), e dá para arrastar o sistema para girá-lo e incliná-lo. Também dá para rolar a página e passar por todas as fases em ordem. Cada fase tem a cor do seu planeta, uma figura de partículas própria e fórmulas ligadas ao tema. Os textos ficam soltos sobre o céu, sem caixas.
+- **Página inicial (`index.html`)**: o céu verdadeiro sobre Viçosa no minuto da visita, com Sol, Lua, fases e planetas. As cores acompanham a altura do Sol. Dá para arrastar e olhar em volta, e adiantar o relógio em até 24 horas.
+- **Portfólio (`portfolio.html`)**: a rolagem aponta o telescópio. Cada seção tem um alvo real:
 
-O fundo é um céu desenhado em WebGL, em três camadas: nebulosa com a faixa da Via Láctea, estrelas em várias profundidades e a figura de partículas da fase (estrela, galáxia, malha do espaço-tempo, átomo, DNA, atrator de Lorenz, tesserato, interferência de ondas e buraco negro). Ao rolar, a figura migra de uma forma para a seguinte. O cursor gira a figura, afasta as partículas e desloca o céu; um clique dispara uma onda.
+| Seção | Alvo | Por quê |
+| --- | --- | --- |
+| Sobre | Cruzeiro do Sul | Na bandeira do Brasil, a Pálida (Delta do Cruzeiro) representa Minas Gerais |
+| Habilidades | Sirius | As habilidades são linhas de absorção de um espectro |
+| Projetos | Betelgeuse e Órion | A estrela que deu nome à Betelgeuse A.I. |
+| Trajetória | Alfa Centauri | Formação e experiência num cone de luz: futuro em cima, passado embaixo |
+| Canal | Híades | O campo de estrelas do eclipse de Sobral, em 1919 |
+| Jogo | Centro da Via Láctea | Estilingue gravitacional em cinco fases |
+| Contato | Amanhecer | Os morros de novo, agora com o dia nascendo |
 
-No fim há uma fase bônus: um jogo de corrida em três faixas, de desviar de obstáculos e pegar cristais. Joga-se com o mouse, as setas (ou A e D) ou o toque. O recorde fica guardado no navegador.
+O cursor é uma lente gravitacional: cada estrela é desenhada duas vezes, nas posições dadas pela equação da lente pontual, θ± = (β ± √(β² + 4θE²)) / 2, com a ampliação correspondente.
 
-## Edição
+## Arquivos
 
-- `index.html`: página inicial.
-- `portfolio.html`: todo o conteúdo (textos, projetos, experiências, formação e links). As fórmulas ao fundo são os `<p class="fm">` de cada seção.
-- `assets/cosmos.css`: identidade visual, planetas e layout responsivo das duas páginas.
-- `assets/cosmos.js`: céu, figuras, seleção de fase, efeitos de rolagem e o jogo. `CHAPTERS` define figura, cores e posição de cada fase, na mesma ordem do HTML; `SHAPES` descreve como cada figura é construída; o bloco "jogo" concentra as regras e o desenho da corrida.
-- `assets/fonts/`: fontes servidas pelo próprio site (Chakra Petch, Press Start 2P, Instrument Sans e JetBrains Mono, licença SIL Open Font).
+- `assets/noite.css`: visual das duas páginas.
+- `assets/ceu.js`: o motor do céu (WebGL, projeção estereográfica, lente, Betelgeuse, morros).
+- `assets/ceu-dados.js`: 5.044 estrelas até magnitude 6 e as linhas das 88 constelações.
+- `assets/via-lactea.webp`: brilho da Via Láctea em coordenadas equatoriais.
+- `assets/inicio.js`: astronomia da página inicial (tempo sideral, precessão, planetas, Lua).
+- `assets/portfolio.js`: `ALVOS` define para onde o céu aponta em cada seção; também traz as figuras dos projetos.
+- `assets/jogo.js`: `FASES` descreve as fases; `passo` é a física.
+- `assets/previa.jpg`: imagem mostrada ao compartilhar o link.
 
-Não há dependências nem etapa de compilação. Para visualizar localmente, use um servidor HTTP na raiz do repositório, por exemplo `python -m http.server 8765`.
+Não há dependências nem compilação. Para ver localmente: `python -m http.server 8765` na raiz.
 
-Sem WebGL, o fundo vira um gradiente estático. Com "reduzir movimento" ativado no sistema, as animações são desligadas e os projetos viram um carrossel comum.
+Ao mudar um arquivo de `assets/`, aumente o `?v=` nas duas páginas para que o navegador não use a versão antiga.
 
-O conteúdo profissional segue o currículo em `assets/curriculo-luiza-sena.pdf`. Datas previstas de conclusão devem ser revisadas quando houver mudanças.
+As posições de Sol, planetas e Betelgeuse foram comparadas com a biblioteca astronomy-engine em quatro datas: diferença abaixo de 0,1 grau, e de até 0,2 grau para a Lua.
 
-Os arquivos `index-*.js`, `index-*.css`, `city-bg-*.jpg`, `luiza-avatar-*.jpeg` e os GIFs em `assets/` são de versões anteriores e não são mais usados pelo site.
+Sem WebGL, o fundo vira um degradê. Com "reduzir movimento" ativado, somem a lente, a cintilação e a inércia da rolagem.
+
+## Créditos
+
+- Estrelas, constelações e contornos da Via Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, licença BSD de 3 cláusulas (`assets/LICENCA-d3-celestial.txt`).
+- Elementos orbitais: JPL, "Approximate Positions of the Planets".
+- Fonte: Ysabeau, licença SIL Open Font (`assets/fonts/OFL-ysabeau.txt`).
+
+Os demais arquivos de imagem e as outras fontes em `assets/` são de versões anteriores e não são usados por estas páginas. O conteúdo profissional segue `assets/curriculo-luiza-sena.pdf`.

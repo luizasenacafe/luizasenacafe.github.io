@@ -3,56 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#04050a">
-  <meta name="description" content="Luiza Sena — engenheira de prompts e treinadora de IA. Betelgeuse A.I., modelos locais, desenvolvimento web e uma trajetória entre Computação, Inteligência Artificial e Física.">
-  <meta property="og:title" content="Luiza Sena | IA, código e ciência">
-  <meta property="og:description" content="Tecnologia com pensamento científico, personalidade e um olhar humano.">
+  <meta name="theme-color" content="#0a1735">
+  <meta name="description" content="Luiza Sena, engenheira de prompts e treinadora de IA em Viçosa, Minas Gerais. Projetos de IA local, desenvolvimento web e física computacional.">
+  <meta property="og:title" content="Luiza Sena: IA, código e física">
+  <meta property="og:description" content="Pergunto ao céu e ensino máquinas a responder.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://luizasenacafe.github.io/">
-  <title>Luiza Sena | IA, código e ciência</title>
+  <meta property="og:image" content="https://luizasenacafe.github.io/assets/previa.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Luiza Sena: IA, código e física</title>
+  <link rel="canonical" href="https://luizasenacafe.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/cosmos.css?v=6">
+  <link rel="preload" href="assets/fonts/ysabeau-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/noite.css?v=1">
   <!-- Links antigos com âncora (ex.: /#projetos) seguem direto para o portfólio. -->
   <script>if (location.hash.length > 1) location.replace('portfolio.html' + location.hash);</script>
-  <link rel="prefetch" href="portfolio.html" as="document">
-  <script defer src="assets/cosmos.js?v=6"></script>
+  <script defer src="assets/ceu-dados.js?v=1"></script>
+  <script defer src="assets/ceu.js?v=1"></script>
+  <script defer src="assets/inicio.js?v=1"></script>
 </head>
-<body data-page="welcome">
+<body class="inicio">
+<canvas id="ceu" aria-hidden="true"></canvas>
+<canvas id="traco" aria-hidden="true"></canvas>
 
-<canvas id="cosmos" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div class="cursor-glow" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true"><i></i><b></b></div>
-<div class="veil" aria-hidden="true"></div>
+<header class="topo"><span class="marca">Luiza Sena</span></header>
 
-<header class="top">
-  <span class="wordmark"><em>Luiza</em> Sena</span>
-</header>
-
-<div class="hud" aria-hidden="true">
-  <span class="hud-chapter"><span id="hud-name">Órbita</span><span id="hud-fig"></span></span>
-  <span class="hud-data" id="hud-data">x +0.00  y +0.00</span>
-</div>
-
-<main id="conteudo">
-<section class="chapter hero welcome" data-name="Órbita" data-fig="planeta com anéis e duas luas">
-  <div class="wrap">
-    <p class="stage">Luiza Sena <span>IA, código e ciência</span></p>
-    <h1 class="display">
-      <span class="line"><span>Olá,</span></span>
-      <span class="line it"><span>universo.</span></span>
-    </h1>
-    <p class="hero-text">Oi, eu sou a <strong>Luiza.</strong> Trabalho com inteligência artificial e transformo minha curiosidade por ciência em projetos de código.</p>
-    <p class="press-start" aria-hidden="true">Aperte start</p>
-    <div class="actions">
-      <a class="button" id="enter" href="portfolio.html">Entrar no portfólio</a>
-      <a class="link" href="assets/curriculo-luiza-sena.pdf" download>Baixar currículo completo</a>
+<main>
+  <div class="abertura">
+    <h1>Pergunto ao céu e ensino máquinas a responder.</h1>
+    <p>Sou engenheira de prompts e treinadora de IA. Estudo Computação, Inteligência Artificial e Física, e transformo essa curiosidade em projetos de código.</p>
+    <div class="acoes">
+      <a class="botao" href="portfolio.html">Entrar no portfólio</a>
+      <a href="assets/curriculo-luiza-sena.pdf" download>Baixar currículo</a>
     </div>
   </div>
-</section>
+  <div class="janela">
+    <p class="legenda" id="legenda">Mar de morros de Viçosa, Minas Gerais.</p>
+    <label class="adiantar"><span>Adiantar o relógio <output id="hora"></output></span>
+      <input type="range" id="adiantar" min="0" max="1440" step="2" value="0"></label>
+  </div>
 </main>
-
 </body>
 </html>
