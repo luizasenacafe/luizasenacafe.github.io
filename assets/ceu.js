@@ -30,10 +30,14 @@
   const FUNDO_V = 'attribute vec2 q; void main(){ gl_Position = vec4(q, 0., 1.); }';
   // Para cada pixel, desfaz o desvio da lente e pergunta de que ponto do céu veio aquela luz.
   const FUNDO_F = ALTA + `
-    uniform vec2 uTela, uCentro; uniform float uDpr, uS, uVia, uEsq;
+    uniform vec2 uTela, uCentro; uniform float uDpr, uS, uVia, uEsq, uT;
     uniform vec3 uLente; uniform mat3 uCam;
     uniform vec3 uTopo, uMeio, uBase; uniform sampler2D uTex;
     float ruido(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    float h3(vec3 a){ a = fract(a * .3183099 + .1); a *= 17.; return fract(a.x * a.y * a.z * (a.x + a.y + a.z)); }
+    float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+      return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
     void main(){
       vec2 p = vec2(gl_FragCoord.x, uTela.y * uDpr - gl_FragCoord.y) / uDpr;
       float h = p.y / uTela.y, sombra = 1.;
@@ -49,7 +53,20 @@
       vec2 uv = vec2(atan(s.y, s.x) / 6.2831853, .5 - asin(clamp(s.z, -1., 1.)) / 3.14159265);
       float m = texture2D(uTex, uv).r;
       vec3 cor = h < .55 ? mix(uTopo, uMeio, smoothstep(0., .55, h)) : mix(uMeio, uBase, smoothstep(.55, 1., h));
-      cor += uVia * (1. - uEsq * .7 * smoothstep(.75, .4, gl_FragCoord.x / uDpr / uTela.x)) * (m * vec3(.13, .15, .22) + m * m * vec3(.21, .16, .12));
+      float peso = uVia * (1. - uEsq * .7 * smoothstep(.75, .4, gl_FragCoord.x / uDpr / uTela.x));
+      if (m * peso > .015) {
+        // nuvens de estrelas, faixas de poeira e regiões rosadas de hidrogênio, em movimento bem lento
+        float g = n3(s * 7. + uT * .012);
+        float fino = n3(s * 19. + g * 2.4 - uT * .02) * .6 + n3(s * 43. + g * 3.) * .28 + n3(s * 97.) * .12;
+        float poeira = smoothstep(.34, .66, g * .5 + fino * .5);
+        vec3 gas = m * vec3(.13, .15, .22) + m * m * vec3(.23, .17, .12);
+        gas *= .42 + 1.05 * poeira;
+        gas += m * m * smoothstep(.56, .82, fino) * smoothstep(.45, .8, g) * vec3(.34, .07, .15);
+        cor += peso * gas;
+      }
+      // luminescência do ar: um véu esverdeado que ondula perto do horizonte
+      float veu = smoothstep(.45, .8, h) * smoothstep(1.05, .82, h);
+      cor += uVia * veu * vec3(.012, .034, .024) * (.6 + .4 * sin(p.x * .006 + uT * .16 + 2. * sin(p.x * .0021 - uT * .07)));
       cor = cor * sombra + (ruido(gl_FragCoord.xy) - .5) / 200.;
       gl_FragColor = vec4(cor, 1.);
     }`;
@@ -58,13 +75,13 @@
   const EST_V = `
     attribute vec3 aDir; attribute vec2 aMag;
     uniform mat3 uCam; uniform vec2 uTela, uCentro; uniform float uDpr, uS, uLado, uT, uBrilho, uZoom, uEsq;
-    uniform vec3 uLente; varying vec3 vCor; varying float vA;
+    uniform vec3 uLente; varying vec3 vCor; varying float vA, vK;
     vec3 corBV(float b){
       vec3 az = vec3(.62, .75, 1.), br = vec3(1., .98, .95), am = vec3(1., .87, .64), la = vec3(1., .67, .42);
       return b < .15 ? mix(az, br, smoothstep(-.3, .15, b)) : b < .8 ? mix(br, am, (b - .15) / .65) : mix(am, la, clamp((b - .8) / .9, 0., 1.));
     }
     void main(){
-      vec3 v = uCam * aDir; gl_Position = vec4(2., 2., 0., 1.); gl_PointSize = 1.; vA = 0.; vCor = vec3(1.);
+      vec3 v = uCam * aDir; gl_Position = vec4(2., 2., 0., 1.); gl_PointSize = 1.; vA = 0.; vK = 0.; vCor = vec3(1.);
       if (v.z < -.55) return;
       vec2 p = uCentro + vec2(v.x, -v.y) / (1. + v.z) * uS;
       float ganho = 1.;
@@ -78,17 +95,22 @@
       if (ganho < .01) return;
       float m = aMag.x - 2.5 * log(ganho) / 2.302585 - uZoom;
       float k = clamp((6.4 - m) / 7.6, 0., 1.);
-      float cintila = 1. + .16 * sin(uT * (1.5 + fract(aDir.x * 91.) * 2.5) + aDir.y * 400.);
+      float fase = uT * (1.5 + fract(aDir.x * 91.) * 2.5) + aDir.y * 400.;
+      float baixa = smoothstep(.25, .95, p.y / uTela.y);                  // perto do horizonte há mais ar, e a estrela treme mais
+      float cintila = 1. + (.13 + .2 * baixa) * (sin(fase) * .6 + sin(fase * 2.7 + 1.3) * .4);
       vA = clamp(.16 + k * 1.7, 0., 1.) * min(k * 9., 1.) * uBrilho * cintila;
       vA *= 1. - uEsq * smoothstep(.62, .46, p.x / uTela.x);              // mais calmo atrás do texto
-      vCor = corBV(aMag.y);
+      vCor = corBV(aMag.y) * (1. + (.05 + .14 * baixa) * vec3(sin(fase * 1.9), sin(fase * 1.9 + 2.1), sin(fase * 1.9 + 4.2)));
+      vK = smoothstep(.45, .85, k);
       gl_PointSize = (5.2 + 6. * k + 38. * k * k * k) * uDpr;
       gl_Position = vec4(p.x / uTela.x * 2. - 1., 1. - p.y / uTela.y * 2., 0., 1.);
     }`;
-  const EST_F = `precision mediump float; varying vec3 vCor; varying float vA;
+  const EST_F = `precision mediump float; varying vec3 vCor; varying float vA, vK;
     void main(){
-      float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard;
+      vec2 q = abs(gl_PointCoord - .5) * 2.; float r = length(q); if (r > 1.) discard;
       float nucleo = smoothstep(.36, .12, r), halo = pow(1. - r, 3.) * .42;
+      // raios de difração, como os que o espelho de um telescópio faz nas estrelas mais fortes
+      halo += vK * .5 * (exp(-q.x * 34.) + exp(-q.y * 34.)) * pow(1. - r, 2.);
       gl_FragColor = vec4(mix(vCor, vec3(1.), nucleo * .55) * (nucleo + halo) * vA, 0.);
     }`;
 
@@ -240,6 +262,28 @@
       ctx.stroke();
     }
 
+    // ---------------------------------------------------------------- meteoros: um de cada vez, a intervalos sorteados
+    let meteoro = null, proximo = 2.5;
+    function cair(t, forca) {
+      if (calmo) return false;
+      if (!meteoro && t > proximo) {
+        const lado = Math.random() < .5 ? -1 : 1, ang = (18 + Math.random() * 34) * RAD;
+        if (forca > .45) meteoro = { t0: t, dura: .7 + Math.random() * .7, x: W * (.5 - lado * (.05 + Math.random() * .4)), y: H * (.04 + Math.random() * .3), dx: Math.cos(ang) * lado, dy: Math.sin(ang), l: Math.min(W, H) * (.3 + Math.random() * .4), brilho: .55 + Math.random() * .45 };
+        proximo = t + 4 + Math.random() * 7;
+      }
+      return !!meteoro;
+    }
+    function riscar(t) {
+      const m = meteoro, k = (t - m.t0) / m.dura; if (k >= 1) { meteoro = null; sujo = true; return; }
+      const ate = 1 - (1 - k) ** 1.6, de = Math.max(0, ate - .42), luz = Math.sin(Math.PI * Math.min(1, k * 1.05)) * m.brilho;
+      const p = (q) => [m.x + m.dx * m.l * q, m.y + m.dy * m.l * q], [ax, ay] = p(de), [bx, by] = p(ate);
+      const g = ctx.createLinearGradient(ax, ay, bx, by);
+      g.addColorStop(0, 'rgba(120,220,190,0)'); g.addColorStop(.6, `rgba(150,230,215,${.35 * luz})`); g.addColorStop(1, `rgba(255,250,235,${luz})`);
+      ctx.strokeStyle = g; ctx.lineCap = 'round'; ctx.lineWidth = 1.9; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      const h = ctx.createRadialGradient(bx, by, 0, bx, by, 11); h.addColorStop(0, `rgba(255,252,240,${luz})`); h.addColorStop(1, 'rgba(180,235,220,0)');
+      ctx.fillStyle = h; ctx.fillRect(bx - 11, by - 11, 22, 22); ctx.lineCap = 'butt';
+    }
+
     // ---------------------------------------------------------------- laço
     let t0 = 0, ultimo = 0, chave = '';
     function desenhar(t) {
@@ -261,7 +305,8 @@
 
       // parado, o céu só cintila: 20 quadros por segundo bastam. Com movimento reduzido, só redesenha se algo mudou.
       const nova = [...f, S, e.cx, e.cy, e.disco ? e.disco[1] : 0, lente.x, lente.y, lente.E, ...e.topo].map((v) => v.toFixed(3)).join() + (e.versao || '');
-      if (!sujo && nova === chave && (calmo || t - ultimo < 48)) return;
+      const caindo = cair(t / 1000, e.brilho);
+      if (!sujo && !caindo && nova === chave && (calmo || t - ultimo < 48)) return;
       if (nova !== chave || sujo) { chave = nova; } sujo = false; ultimo = t;
 
       if (gl && !gl.isContextLost()) {
@@ -277,7 +322,7 @@
         gl.disable(gl.BLEND); gl.disableVertexAttribArray(1); gl.enableVertexAttribArray(0);
         comum(prog.fundo);
         gl.uniform3fv(prog.fundo.u.uTopo, e.topo); gl.uniform3fv(prog.fundo.u.uMeio, e.meio); gl.uniform3fv(prog.fundo.u.uBase, e.base);
-        gl.uniform1f(prog.fundo.u.uVia, e.via);
+        gl.uniform1f(prog.fundo.u.uVia, e.via); gl.uniform1f(prog.fundo.u.uT, T);
         gl.bindBuffer(gl.ARRAY_BUFFER, bQuad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
@@ -301,6 +346,7 @@
         }
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      if (meteoro) riscar(t / 1000);
       if (e.pintar) e.pintar(ctx);
       if (!pronto) { pronto = 1; document.documentElement.classList.add('ceu-pronto'); }
     }
@@ -311,15 +357,34 @@
   // Mar de morros: colinas arredondadas ("meia laranja"), periódicas ao longo de 360 graus.
   // ang(x) diz que direção do horizonte está na coluna x da tela.
   const CAMADAS = [[7, 13, 23, .3], [9, 17, 31, 1.9], [6, 14, 27, 4.1], [5, 11, 19, 2.6]];
-  function morros(ctx, W, base, alto, ang, cores) {
+  // t anima a névoa nos vales; luz (0 a 1) acende as casas.
+  const acaso = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  function morros(ctx, W, base, alto, ang, cores, t = 0, luz = 0) {
     CAMADAS.forEach(([a, b, c, f], i) => {
+      const casas = []; let celula = null;
       ctx.beginPath(); ctx.moveTo(-2, base + alto * 3);
       for (let x = -2; x <= W + 6; x += 5) {
         const q = ang(x) / 2;
         const h = .52 * Math.abs(Math.sin(a * q + f)) + .31 * Math.abs(Math.sin(b * q + f * 2)) + .17 * Math.abs(Math.sin(c * q + f * 3));
-        ctx.lineTo(x, base + alto * (i * .27) - h * alto * (.62 - i * .05));
+        const y = base + alto * (i * .27) - h * alto * (.62 - i * .05);
+        ctx.lineTo(x, y);
+        const n = Math.floor(q * 190); if (luz > .02 && i && celula !== null && n !== celula && acaso(n + i * 991) > .55 + .4 * acaso(Math.floor(n / 9) + i * 57)) casas.push([x, y + alto * (.07 + .16 * acaso(n * 3 + i)), n]);
+        celula = n;
       }
       ctx.lineTo(W + 6, base + alto * 3); ctx.closePath(); ctx.fillStyle = cores[i]; ctx.fill();
+      for (const [x, y, n] of casas) {
+        const v = luz * (.5 + .4 * acaso(n * 7)) * (1 + .22 * Math.sin(t * (1 + 2 * acaso(n)) + n));
+        ctx.fillStyle = `rgba(255,196,120,${(v * .09).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, 7); ctx.fill();
+        ctx.fillStyle = `rgba(255,222,170,${Math.min(1, v).toFixed(3)})`; ctx.fillRect(x - .8, y - .8, 1.6, 1.6);
+      }
+      if (i > 2) return;
+      // névoa: manchas largas e baixas que correm pelo vale, cada camada na sua velocidade
+      for (let j = 0; j < 4; j++) {
+        const L = W * .3 + 160, volta = W + 2 * L, x = ((j * volta / 4 + i * 211 + t * (5 + i * 3)) % volta) - L, y = base + alto * (i * .27 + .12);
+        ctx.save(); ctx.translate(x, y); ctx.scale(L, alto * .3);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(196,210,240,.13)'); g.addColorStop(1, 'rgba(196,210,240,0)');
+        ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+      }
     });
   }
 

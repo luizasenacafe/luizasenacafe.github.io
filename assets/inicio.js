@@ -134,7 +134,7 @@
   function pintar(ctx, W, H, chao, S, dt) {
     const { lente, projetar, constelacao, pontosDe } = ceu;
     const alto = Math.min(110, H * .13), px = Math.min(18, Math.max(15, W / 85));
-    ctx.font = `italic 500 ${px}px Ysabeau, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `400 ${px * .82}px Sora, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
 
     // Sol e Lua
     const sol = projetar(ag.Sol);
@@ -180,7 +180,7 @@
       if (livre(lua[0], lua[1])) nome(ctx, 'Lua', lua[0] + 19, lua[1], '#f7f1e1');
     }
 
-    morros(ctx, W, chao, alto, (x) => az * RAD + 2 * Math.atan((x - W / 2) / S), pal.slice(3).map((c) => rgb(c)));
+    morros(ctx, W, chao, alto, (x) => az * RAD + 2 * Math.atan((x - W / 2) / S), pal.slice(3).map((c) => rgb(c)), calmo ? 0 : performance.now() / 1000, Math.min(1, Math.max(0, (2 - altSol) / 8)));
     ctx.textAlign = 'center';
     for (const [n, a] of CARDEAIS) {
       const d = ((a - az + 540) % 360 + 360) % 360 - 180; if (Math.abs(d) > 120) continue;

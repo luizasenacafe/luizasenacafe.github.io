@@ -37,13 +37,13 @@
   }
 
   // ------------------------------------------------------------------ rótulos: somem quando o texto passa por cima
-  const textos = $$('main h1, main h2, main h3, main p, main .figura, main .tabela, main .videos li, main .mesa, main .espectro, main .pessoa, main .acoes, main .email');
+  const textos = $$('main h1, main h2, main h3, main p, main .figura, main .tabela, main .videos li, main .game-panel, main .espectro, main .pessoa, main .acoes, main .email');
   let caixas = [], rolou = -1;
   const forcas = new Map();
   const livre = (x, y, l) => !caixas.some((b) => x + l > b.left - 14 && x < b.right + 14 && y > b.top - 16 && y < b.bottom + 16);
 
   // em telas estreitas Betelgeuse sobe junto com a página, para não ficar atrás do texto
-  const mesa = $('#mesa');
+  const mesa = $('.game-stage');
   const artigo = $('.betelgeuse');
   const celular = (a, H) => a.disco ? [a.cel[0], .34 + prende(artigo.getBoundingClientRect().top / H, -1.2, .6)] : a.cel;
 
@@ -56,7 +56,8 @@
       const i = Math.min(trechos.length - 2, Math.floor(u)), k = suave(prende(u - i)), A = trechos[i].alvo, B = trechos[i + 1].alvo;
       const estreito = W < 861, ea = estreito ? celular(A, H) : A.em, eb = estreito ? celular(B, H) : B.em, num = (c, p) => (A[c] ?? p) + ((B[c] ?? p) - (A[c] ?? p)) * k;
       const longe = Math.acos(prende(V.dot(A.dir, B.dir), -1, 1)) / RAD;
-      const f = V.mistura(A.dir, B.dir, k), fov = Math.exp(Math.log(A.fov) + Math.log(B.fov / A.fov) * k) + Math.sin(k * Math.PI) * Math.min(30, longe * .4);
+      // o telescópio nunca fica parado: um balanço de fração de grau, lento como a rotação do céu
+      const deriva = calmo ? 0 : .012, f = V.unit(V.soma(V.soma(V.mistura(A.dir, B.dir, k), [-A.dir[1], A.dir[0], 0], Math.sin(t * .06) * deriva), NORTE, Math.cos(t * .047) * deriva * .6)), fov = Math.exp(Math.log(A.fov) + Math.log(B.fov / A.fov) * k) + Math.sin(k * Math.PI) * Math.min(30, longe * .4);
       const cores = [0, 1, 2].map((n) => mix(A.cores[n], B.cores[n], k));
       const serra = num('serra', 0);
       document.documentElement.style.setProperty('--topo', cores[0].map((v) => Math.round(v * 255)).join(' '));
@@ -74,7 +75,7 @@
           for (const [a, p] of [[A, 1 - k], [B, k]]) for (const l of a.linhas) peso.set(l, (peso.get(l) || 0) + p);
           for (const [l, p] of peso) if (p > .02) ceu.constelacao(l, `rgba(186,207,255,${(estreito ? .2 : .42 * (ALVOS_TRACO[l] || 1)) * p})`);
           if (!estreito) {
-            ctx.font = 'italic 500 17px Ysabeau, sans-serif'; ctx.textBaseline = 'middle'; forcas.mudou = false;
+            ctx.font = '400 14px Sora, sans-serif'; ctx.textBaseline = 'middle'; forcas.mudou = false;
             for (const [a, p] of [[A, 1 - k], [B, k]]) for (const n of a.nomes) {
               const q = ceu.projetar(n.dir); if (!q) continue;
               const l = ctx.measureText(n[0]).width, cabe = !n[4] && q[0] + 14 + l < W - 8, x = cabe ? q[0] + 14 : q[0] - 14 - l;
@@ -83,7 +84,7 @@
               if (v > 0) { ctx.fillStyle = n[3] ? `rgba(255,180,134,${v})` : `rgba(225,233,252,${v * .85})`; ctx.fillText(n[0], x, q[1]); }
             }
           }
-          if (serra > .01) { const alto = Math.min(130, H * .17); morros(ctx, W, H - alto * (1.35 * suave(serra) - .55), alto, (x) => 2.1 + x / 900, SERRA.map((c) => rgb(c))); }
+          if (serra > .01) { const alto = Math.min(130, H * .17); morros(ctx, W, H - alto * (1.35 * suave(serra) - .55), alto, (x) => 2.1 + x / 900, SERRA.map((c) => rgb(c)), calmo ? 0 : t, .8); }
         },
       };
     },

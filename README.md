@@ -16,7 +16,7 @@ O site é uma noite de observação em Viçosa, Minas Gerais.
 | Projetos | Betelgeuse e Órion | A estrela que deu nome à Betelgeuse A.I. |
 | Trajetória | Alfa Centauri | Formação e experiência num cone de luz: futuro em cima, passado embaixo |
 | Canal | Híades | O campo de estrelas do eclipse de Sobral, em 1919 |
-| Jogo | Centro da Via Láctea | Estilingue gravitacional em cinco fases |
+| Jogo | Centro da Via Láctea | Corrida: o jogo do carro, com placas de fórmulas do movimento |
 | Contato | Amanhecer | Os morros de novo, agora com o dia nascendo |
 
 O cursor é uma lente gravitacional: cada estrela é desenhada duas vezes, nas posições dadas pela equação da lente pontual, θ± = (β ± √(β² + 4θE²)) / 2, com a ampliação correspondente.
@@ -29,7 +29,8 @@ O cursor é uma lente gravitacional: cada estrela é desenhada duas vezes, nas p
 - `assets/via-lactea.webp`: brilho da Via Láctea em coordenadas equatoriais.
 - `assets/inicio.js`: astronomia da página inicial (tempo sideral, precessão, planetas, Lua).
 - `assets/portfolio.js`: `ALVOS` define para onde o céu aponta em cada seção; também traz as figuras dos projetos.
-- `assets/jogo.js`: `FASES` descreve as fases; `passo` é a física.
+- `assets/letras.js`: anima os títulos letra por letra.
+- `assets/jogo.js`: a corrida de três faixas; o carro é um SVG em `portfolio.html`.
 - `assets/previa.jpg`: imagem mostrada ao compartilhar o link.
 
 Não há dependências nem compilação. Para ver localmente: `python -m http.server 8765` na raiz.
@@ -38,12 +39,14 @@ Ao mudar um arquivo de `assets/`, aumente o `?v=` nas duas páginas para que o n
 
 As posições de Sol, planetas e Betelgeuse foram comparadas com a biblioteca astronomy-engine em quatro datas: diferença abaixo de 0,1 grau, e de até 0,2 grau para a Lua.
 
-Sem WebGL, o fundo vira um degradê. Com "reduzir movimento" ativado, somem a lente, a cintilação e a inércia da rolagem.
+Sem WebGL, o fundo vira um degradê. As estrelas estão em posições reais; a textura da Via Láctea, os meteoros, a névoa e as luzes nos morros são gerados por código, só pelo efeito.
+
+Com "reduzir movimento" ativado, somem os meteoros, a animação das letras, a lente, a cintilação e a inércia da rolagem.
 
 ## Créditos
 
 - Estrelas, constelações e contornos da Via Láctea: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, licença BSD de 3 cláusulas (`assets/LICENCA-d3-celestial.txt`).
 - Elementos orbitais: JPL, "Approximate Positions of the Planets".
-- Fonte: Ysabeau, licença SIL Open Font (`assets/fonts/OFL-ysabeau.txt`).
+- Fonte: Sora, licença SIL Open Font (`assets/fonts/OFL-sora.txt`).
 
 Os demais arquivos de imagem e as outras fontes em `assets/` são de versões anteriores e não são usados por estas páginas. O conteúdo profissional segue `assets/curriculo-luiza-sena.pdf`.

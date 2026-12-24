@@ -14,12 +14,13 @@
   <title>Portfólio de Luiza Sena: IA, código e física</title>
   <link rel="canonical" href="https://luizasenacafe.github.io/portfolio.html">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/ysabeau-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/noite.css?v=1">
+  <link rel="preload" href="assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/noite.css?v=2">
   <script defer src="assets/ceu-dados.js?v=1"></script>
-  <script defer src="assets/ceu.js?v=2"></script>
-  <script defer src="assets/portfolio.js?v=1"></script>
-  <script defer src="assets/jogo.js?v=1"></script>
+  <script defer src="assets/ceu.js?v=3"></script>
+  <script defer src="assets/letras.js?v=1"></script>
+  <script defer src="assets/portfolio.js?v=2"></script>
+  <script defer src="assets/jogo.js?v=2"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Luiza Sena","jobTitle":"Engenheira de prompts e treinadora de IA","url":"https://luizasenacafe.github.io/","address":{"@type":"PostalAddress","addressLocality":"Viçosa","addressRegion":"MG","addressCountry":"BR"},"sameAs":["https://github.com/luizasenacafe","https://www.linkedin.com/in/luiza-sena-5645913a7/","https://www.youtube.com/@shinnnji22"]}</script>
 </head>
 <body>
@@ -153,8 +154,11 @@
       <article class="ev"><p class="quando">1º semestre de 2029</p><h3>Inteligência Artificial e Aprendizado de Máquina</h3><p class="onde">Tecnólogo, UNIASSELVI</p></article>
     </div>
     <div class="hoje">
-      <article class="ev"><p class="quando">Freelancer, por projetos</p><h3>Bots de IA para WhatsApp</h3><p>Conversa e atendimento por mensagens, da programação aos prompts.</p></article>
-      <article class="ev"><p class="quando">Desde abril de 2026, remoto</p><h3>Engenheira de Prompts, Outlier AI</h3><p>Criação, teste e avaliação de prompts, revisão de respostas e documentação de critérios.</p></article>
+      <article class="ev"><p class="quando">Atual, presencial em Viçosa</p><h3>Estagiária de T.I., Cursos CPT</h3><p>O CPT, Centro de Produções Técnicas, é uma empresa de Viçosa fundada em 1985 que produz cursos profissionalizantes a distância, com livros e videoaulas.</p><p><a href="https://www.cpt.com.br/" target="_blank" rel="noopener">Conhecer o CPT</a></p></article>
+      <div class="pilha">
+        <article class="ev"><p class="quando">Desde abril de 2026, remoto</p><h3>Engenheira de Prompts, Outlier AI</h3><p>Criação, teste e avaliação de prompts, revisão de respostas e documentação de critérios.</p></article>
+        <article class="ev"><p class="quando">Freelancer, por projetos</p><h3>Bots de IA para WhatsApp</h3><p>Conversa e atendimento por mensagens, da programação aos prompts.</p></article>
+      </div>
     </div>
     <div class="passado">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="50" y1="0" x2="0" y2="100"/><line x1="50" y1="0" x2="100" y2="100"/></svg>
@@ -191,18 +195,35 @@
   </ul>
 </section>
 
-<section class="jogo" id="jogo" data-ceu="centro">
-  <header>
-    <h2>Estilingue gravitacional</h2>
-    <p>Sua sonda não tem motor. Puxe, solte e deixe a gravidade fazer a curva até a estrela.</p>
-  </header>
-  <div class="mesa">
-    <canvas id="mesa" tabindex="0" role="application" aria-label="Jogo. Setas para os lados giram a mira, setas para cima e para baixo mudam a força, Enter lança."></canvas>
-    <div class="placar">
-      <p id="aviso" role="status">Arraste a partir da sonda, para trás, como num estilingue.</p>
-      <button class="botao" id="proxima" type="button" hidden>Próxima fase</button>
-      <div class="fases" role="group" aria-label="Fases"></div>
+<section class="game" id="jogo" data-ceu="centro">
+  <div class="game-stage">
+    <canvas id="game-canvas" aria-hidden="true"></canvas>
+    <svg class="car" viewBox="0 0 400 200" aria-hidden="true">
+      <defs><linearGradient id="car-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2148"/><stop offset="1" stop-color="#05060c"/></linearGradient></defs>
+      <rect x="54" y="128" width="50" height="50" rx="9" fill="#030306"/><rect x="296" y="128" width="50" height="50" rx="9" fill="#030306"/>
+      <path d="M92 36 H308 V44 H92Z M118 44 v14 M282 44 v14" fill="#0c0d18" stroke="currentColor" stroke-width="2"/>
+      <path d="M98 92 L126 50 Q131 42 143 42 H257 Q269 42 274 50 L302 92Z" fill="#090a14" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+      <path d="M120 86 L140 56 H260 L280 86Z" fill="url(#car-glass)"/>
+      <path d="M150 56 L138 86 M250 56 L262 86" stroke="rgba(255,255,255,.12)" stroke-width="6"/>
+      <path d="M40 150 L52 106 Q56 92 74 90 H326 Q344 92 348 106 L360 150 Q360 164 346 164 H54 Q40 164 40 150Z" fill="#0c0d18" stroke="currentColor" stroke-width="2"/>
+      <rect x="58" y="100" width="284" height="20" rx="10" fill="currentColor" opacity=".28"/>
+      <rect x="62" y="104" width="276" height="12" rx="6" fill="currentColor"/>
+      <rect x="66" y="107" width="268" height="3" rx="1.5" fill="#fff" opacity=".8"/>
+      <rect x="166" y="126" width="68" height="22" rx="3" fill="#ebe8df"/>
+      <text x="200" y="142" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" fill="#101018">E = mc²</text>
+      <circle cx="120" cy="160" r="7" fill="#030306" stroke="#555a70"/><circle cx="280" cy="160" r="7" fill="#030306" stroke="#555a70"/>
+    </svg>
+    <div class="game-hud" aria-hidden="true">
+      <p><span>Pontos</span><b id="g-score">0</b></p>
+      <p><span>Recorde</span><b id="g-best">0</b></p>
+      <p><span>Velocidade</span><b id="g-speed">0,00 c</b></p>
     </div>
+    <div class="game-panel">
+      <h2 id="g-title">Corrida</h2>
+      <p id="g-text" role="status">Desvie dos obstáculos e pegue os cristais. Use o mouse, as setas ou o toque para mudar de faixa.</p>
+      <button class="botao" id="g-start" type="button">Jogar</button>
+    </div>
+    <div class="game-flash" aria-hidden="true"></div>
   </div>
 </section>
 
