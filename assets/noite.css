@@ -155,7 +155,7 @@ main > section { position: relative; padding: clamp(90px, 15vh, 170px) var(--mar
 .videos a:hover img { outline: 2px solid var(--betel); outline-offset: 4px; }
 
 /* jogo do carro */
-.game { padding: 0 !important; }
+.game { padding: 0 !important; scroll-margin-top: -88px; }  /* ocupa a tela toda: desconta o scroll-padding */
 .game-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .game-stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60vh 60vh at 50% 46%, var(--betel), transparent 72%); opacity: .26; pointer-events: none; }
 #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -163,7 +163,7 @@ main > section { position: relative; padding: clamp(90px, 15vh, 170px) var(--mar
 .game-hud { position: absolute; left: var(--margem); top: 100px; z-index: 3; display: flex; gap: clamp(20px, 4vw, 48px); }
 .game-hud span { font-size: .85rem; color: var(--bruma); }
 .game-hud b { display: block; font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 650; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.game-panel { position: absolute; left: 50%; top: 24%; z-index: 4; width: min(520px, 100% - 2 * var(--margem)); translate: -50% 0; text-align: center; transition: opacity .3s, scale .3s; }
+.game-panel { position: absolute; left: 50%; top: max(24%, 178px); z-index: 4; width: min(520px, 100% - 2 * var(--margem)); translate: -50% 0; text-align: center; transition: opacity .3s, scale .3s; }
 .game-panel h2 { font-size: clamp(2.8rem, 7vw, 5.6rem); font-weight: 750; line-height: 1; }
 .game-panel p { margin: 16px auto 24px; max-width: 28em; }
 .game.playing .game-panel { opacity: 0; scale: .9; pointer-events: none; visibility: hidden; transition: opacity .3s, scale .3s, visibility 0s .3s; }
@@ -222,7 +222,7 @@ h1.letras.pronta i { animation: luz 9s linear calc(var(--i) * 45ms) infinite; }
   .cone svg { opacity: .5; }
   .tabela li { grid-template-columns: 1fr; } .tabela span:last-child { text-align: left; }
   .videos { grid-template-columns: 1fr; }
-  .game-hud { top: 78px; gap: 22px; } .game-panel { top: 20%; }
+  .game-hud { top: 78px; gap: 22px; } .game-panel { top: max(20%, 148px); }
 }
 @media (max-width: 860px) and (max-height: 700px) { .abertura { top: 43%; } .abertura h1 { font-size: 1.9rem; } }
 @media (min-width: 861px) and (max-height: 700px) { .abertura h1 { font-size: 2.8rem; } .abertura { top: 42%; } }
